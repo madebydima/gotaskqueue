@@ -56,3 +56,13 @@ help:
 	@echo "  make test-coverage - Тесты с покрытием кода"
 	@echo "  make bench         - Бенчмарки"
 	@echo "  make lint          - Проверка кодстайла"
+.PHONY: check
+
+# The integration suite uses a local disposable Redis.
+check:
+	go mod download
+	go mod verify
+	redis-cli -h 127.0.0.1 ping | grep -qx PONG
+	go test -race -timeout=60s ./...
+	golangci-lint run
+	go build ./...
